@@ -11,7 +11,7 @@ target_include_directories(decomp INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})
 # Unit tests (Catch2 v3, found via CMAKE_PREFIX_PATH, e.g. `module load catch2/3.16`)
 find_package(Catch2 3 REQUIRED)
 enable_testing()
-add_executable(tests tests.cpp)
+add_executable(tests test_coordinate.cpp test_domain.cpp test_decomposition.cpp)
 target_link_libraries(tests PRIVATE decomp Catch2::Catch2WithMain)
 target_compile_options(tests PRIVATE -Wall -Wextra)
 
