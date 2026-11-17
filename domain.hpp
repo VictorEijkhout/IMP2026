@@ -25,6 +25,11 @@ public:
   long long size() const { return extent().product(); }
   bool empty() const { return size() == 0; }
 
+  // Apply the coordinate operation to both corners P and Q.
+  domain shift(const coord& s) const { return domain(lo_.shift(s), hi_.shift(s)); }
+  domain multiple(const coord& m) const { return domain(lo_.multiple(m), hi_.multiple(m)); }
+  domain divide(const coord& q) const { return domain(lo_.divide(q), hi_.divide(q)); }
+
   bool operator==(const domain& o) const {
     return (empty() && o.empty()) || (lo_ == o.lo_ && hi_ == o.hi_);
   }

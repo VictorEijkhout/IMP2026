@@ -1,56 +1,54 @@
 #pragma once
 #include <stdexcept>
-#include "domain.hpp"
+#include "domain_grid.hpp"
+#include "processor_grid.hpp"
 
-// Block distribution of the index space [0,N) over a processor grid [0,P).
-// In each dimension i, N[i] points are split over P[i] processors as evenly
-// as possible: processor k owns [k*N/P, (k+1)*N/P) (integer division), so
-// block sizes differ by at most one, and the blocks tile [0,N[i]) exactly.
+// Block distribution of a domain_grid over a processor_grid.
+// In each dimension i, the n_i = N_i - M_i points are split over P_i
+// processors as evenly as possible: processor k owns
+//   [M + k*n/P, M + (k+1)*n/P)   (integer division),
+// so block sizes differ by at most one and the blocks tile [M,N) exactly.
 template <std::size_t d>
 class decomposition {
 public:
   using coord = coordinate<d>;
 
-  decomposition(const coord& N, const coord& P) : N_(N), P_(P) {
-    for (std::size_t i = 0; i < d; ++i)
-      if (P[i] < 1 || N[i] < 0)
-        throw std::invalid_argument("need P>=1 and N>=0 in every dimension");
-  }
+  decomposition(const domain_grid<d>& points, const processor_grid<d>& procs)
+      : points_(points), procs_(procs) {}
 
-  const coord& global_size() const { return N_; }
-  const coord& processors() const { return P_; }
-  domain<d> global_domain() const { return domain<d>(coord(0), N_); }
+  const domain_grid<d>& points() const { return points_; }
+  const processor_grid<d>& processors() const { return procs_; }
 
-  // The sub domain of processor p (requires coord(0) <= p < P).
+  // The sub domain of processor p (requires p in the processor grid).
   domain<d> operator[](const coord& p) const {
-    if (!(p >= coord(0) && p < P_))
+    if (!procs_.contains(p))
       throw std::out_of_range("processor coordinate outside grid");
+    const coord& M = points_.first();
+    const coord n = points_.extent();
+    const coord& P = procs_.size();
     coord lo, hi;
     for (std::size_t i = 0; i < d; ++i) {
-      lo[i] = p[i] * N_[i] / P_[i];
-      hi[i] = (p[i] + 1) * N_[i] / P_[i];
+      lo[i] = M[i] + p[i] * n[i] / P[i];
+      hi[i] = M[i] + (p[i] + 1) * n[i] / P[i];
     }
     return domain<d>(lo, hi);
   }
 
-  // The processor owning global point n (requires coord(0) <= n < N).
-  coord owner(const coord& n) const {
-    if (!global_domain().contains(n))
-      throw std::out_of_range("point outside global domain");
+  // The processor owning grid point g (requires g in the domain grid).
+  coord owner(const coord& g) const {
+    if (!points_.contains(g))
+      throw std::out_of_range("point outside domain grid");
+    const coord n = points_.extent();
+    const coord& P = procs_.size();
     coord p;
     for (std::size_t i = 0; i < d; ++i) {
-      // largest k with k*N/P <= n  <=>  k = floor(((n+1)*P - 1) / N)
-      p[i] = ((n[i] + 1) * P_[i] - 1) / N_[i];
+      // largest k with k*n/P <= g-M  <=>  k = floor(((g-M+1)*P - 1) / n)
+      p[i] = ((g[i] - points_.first()[i] + 1) * P[i] - 1) / n[i];
     }
     return p;
   }
 
-  // Visit every processor coordinate.
-  template <typename F>
-  void for_each_processor(F&& f) const {
-    domain<d>(coord(0), P_).for_each(f);
-  }
-
 private:
-  coord N_, P_;
+  domain_grid<d> points_;
+  processor_grid<d> procs_;
 };

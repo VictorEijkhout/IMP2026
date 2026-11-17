@@ -2,6 +2,7 @@
 #include <array>
 #include <cstddef>
 #include <initializer_list>
+#include <stdexcept>
 #include <format>
 
 // A point in d-dimensional integer space.
@@ -26,6 +27,28 @@ public:
   value_type product() const {
     value_type r = 1;
     for (auto v : data_) r *= v;
+    return r;
+  }
+
+  // Componentwise operations; each returns a new coordinate, *this is unchanged.
+  // Usage: p.shift({1,0}), p.divide({2,1}), p.multiple({1,3}).
+  coordinate shift(const coordinate& s) const {
+    coordinate r;
+    for (std::size_t i = 0; i < d; ++i) r.data_[i] = data_[i] + s.data_[i];
+    return r;
+  }
+  coordinate multiple(const coordinate& m) const {
+    coordinate r;
+    for (std::size_t i = 0; i < d; ++i) r.data_[i] = data_[i] * m.data_[i];
+    return r;
+  }
+  // Integer division (truncating toward zero) in each component.
+  coordinate divide(const coordinate& q) const {
+    coordinate r;
+    for (std::size_t i = 0; i < d; ++i) {
+      if (q.data_[i] == 0) throw std::invalid_argument("division by zero");
+      r.data_[i] = data_[i] / q.data_[i];
+    }
     return r;
   }
 
