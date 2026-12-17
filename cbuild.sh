@@ -1,7 +1,11 @@
 #!/bin/bash
 
-module load gcc/15 catch2/3.16
-rm -rf build
-cmake -S . -B build -DCMAKE_CXX_COMPILER=g++
+if [ $# -gt 0 -a "$1" = "-h" ] ; then
+    echo "Usage: $0"
+    exit 0
+fi
+
+rm -rf build a.out
+cmake -S . -B build 
 cmake --build build
 ctest --test-dir build
