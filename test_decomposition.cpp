@@ -15,7 +15,7 @@ void check_decomposition(const coordinate<d>& M, const coordinate<d>& N,
   domain_grid<d> points(M, N);
   processor_grid<d> procs(P);
   decomposition<d> dec(points, procs);
-  std::map<key_t<d>, int> count;
+  std::map<point_key<d>, int> count;
   long long total = 0;
 
   procs.for_each([&](const C& p) {
