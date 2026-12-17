@@ -33,7 +33,7 @@ TEMPLATE_TEST_CASE("domain iteration", "[domain]", DIMS) {
   using C = coordinate<d>;
   domain<d> D(C(2), C(5));
 
-  std::map<key_t<d>, int> seen;
+  std::map<point_key<d>, int> seen;
   D.for_each([&](const C& p) {
     CHECK(D.contains(p));
     ++seen[key(p)];

@@ -17,3 +17,13 @@ target_compile_options(tests PRIVATE -Wall -Wextra)
 
 include(Catch)
 catch_discover_tests(tests)
+
+# MPI tests: run under mpiexec with several process counts
+find_package(MPI REQUIRED COMPONENTS CXX)
+add_executable(tests_mpi test_mpi_main.cpp test_parallel_domain_grid.cpp)
+target_link_libraries(tests_mpi PRIVATE decomp Catch2::Catch2 MPI::MPI_CXX)
+target_compile_options(tests_mpi PRIVATE -Wall -Wextra)
+foreach(np 1 2 4 6)
+  add_test(NAME mpi_np${np}
+           COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} ${np} $<TARGET_FILE:tests_mpi>)
+endforeach()

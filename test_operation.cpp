@@ -122,7 +122,7 @@ TEMPLATE_TEST_CASE("shifting a domain shifts its points", "[operation][domain]",
   domain<d> R = D.shift(s);
 
   // n is in D exactly when n+s is in the shifted domain, and the point sets correspond
-  std::map<key_t<d>, int> shifted_points;
+  std::map<point_key<d>, int> shifted_points;
   D.for_each([&](const C& n) {
     CHECK(R.contains(n.shift(s)));
     ++shifted_points[key(n.shift(s))];

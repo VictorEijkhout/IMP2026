@@ -26,7 +26,7 @@ TEMPLATE_TEST_CASE("processor grid membership and iteration", "[processor_grid]"
   CHECK_FALSE(G.contains(C(3)));
   CHECK_FALSE(G.contains(C(-1)));
 
-  std::map<key_t<d>, int> seen;
+  std::map<point_key<d>, int> seen;
   G.for_each([&](const C& p) {
     CHECK(G.contains(p));
     ++seen[key(p)];

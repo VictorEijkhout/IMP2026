@@ -29,7 +29,7 @@ TEMPLATE_TEST_CASE("domain grid membership and iteration", "[domain_grid]", DIMS
   CHECK_FALSE(G.contains(C(5)));  // N exclusive
   CHECK_FALSE(G.contains(C(1)));
 
-  std::map<key_t<d>, int> seen;
+  std::map<point_key<d>, int> seen;
   G.for_each([&](const C& n) {
     CHECK(G.contains(n));
     ++seen[key(n)];
