@@ -134,3 +134,82 @@ TEST_CASE("data is writable and the object can be moved", "[mpi][parallel_domain
   CHECK(b.data().size() == size);
   for (auto x : b.data()) CHECK(x == comm_rank() + 1.0);
 }
+
+// ---- operations ---------------------------------------------------------------
+TEMPLATE_TEST_CASE("shift moves the global domain, the local domain and the data",
+                   "[mpi][parallel_domain_grid][operation]", DIMS) {
+  constexpr std::size_t d = TestType::value;
+  using C = coordinate<d>;
+  C s(0);
+  for (std::size_t i = 0; i < d; ++i) s[i] = static_cast<long long>(i) + 2;
+
+  parallel_domain_grid<d> a(MPI_COMM_WORLD, domain_grid<d>(C(1), C(14)));
+  for (auto& x : a.data()) x = comm_rank() + 0.5;
+  parallel_domain_grid<d> b = a.shift(s);
+
+  CHECK(b.global_grid().first() == a.global_grid().first().shift(s));
+  CHECK(b.global_grid().last() == a.global_grid().last().shift(s));
+  CHECK(b.processors().size() == a.processors().size());
+  CHECK(b.my_coordinates() == a.my_coordinates());
+  CHECK(b.local_domain() == a.local_domain().shift(s));
+  CHECK(b.data() == a.data());  // same block sizes: data moves with the points
+  CHECK(sum_over_ranks(static_cast<long long>(b.data().size())) ==
+        b.global_grid().number_of_grid_points());
+}
+
+TEMPLATE_TEST_CASE("multiple scales the domain; blocks scale when N = k*P",
+                   "[mpi][parallel_domain_grid][operation]", DIMS) {
+  constexpr std::size_t d = TestType::value;
+  using C = coordinate<d>;
+  parallel_domain_grid<d> probe(MPI_COMM_WORLD, domain_grid<d>(C(0), C(1000)));
+  C P = probe.processors().size();
+
+  parallel_domain_grid<d> a(MPI_COMM_WORLD, domain_grid<d>(C(0), P.multiple(C(2))));
+  parallel_domain_grid<d> b = a.multiple(C(3));
+
+  CHECK(b.global_grid().last() == P.multiple(C(6)));
+  CHECK(b.processors().size() == P);
+  CHECK(b.local_domain() == a.local_domain().multiple(C(3)));
+  CHECK(b.local_domain().extent() == C(6));
+  CHECK(static_cast<long long>(b.data().size()) == ipow(6, d));
+  CHECK(sum_over_ranks(static_cast<long long>(b.data().size())) ==
+        b.global_grid().number_of_grid_points());
+}
+
+TEMPLATE_TEST_CASE("divide shrinks the domain; blocks shrink when N = k*P",
+                   "[mpi][parallel_domain_grid][operation]", DIMS) {
+  constexpr std::size_t d = TestType::value;
+  using C = coordinate<d>;
+  parallel_domain_grid<d> probe(MPI_COMM_WORLD, domain_grid<d>(C(0), C(1000)));
+  C P = probe.processors().size();
+
+  parallel_domain_grid<d> a(MPI_COMM_WORLD, domain_grid<d>(C(0), P.multiple(C(4))));
+  parallel_domain_grid<d> b = a.divide(C(2));
+
+  CHECK(b.global_grid().last() == P.multiple(C(2)));
+  CHECK(b.local_domain() == a.local_domain().divide(C(2)));
+  CHECK(b.local_domain().extent() == C(2));
+  CHECK(sum_over_ranks(static_cast<long long>(b.data().size())) ==
+        b.global_grid().number_of_grid_points());
+}
+
+TEMPLATE_TEST_CASE("operations leave the original unchanged and reject empty results",
+                   "[mpi][parallel_domain_grid][operation]", DIMS) {
+  constexpr std::size_t d = TestType::value;
+  using C = coordinate<d>;
+  domain_grid<d> global(C(0), C(9));
+  parallel_domain_grid<d> a(MPI_COMM_WORLD, global);
+  const auto local = a.local_domain();
+
+  a.shift(C(5));
+  a.multiple(C(2));
+  a.divide(C(3));
+  CHECK(a.global_grid().first() == C(0));
+  CHECK(a.global_grid().last() == C(9));
+  CHECK(a.local_domain() == local);
+
+  // every rank throws, so the collective calls stay in step
+  CHECK_THROWS_AS(a.multiple(C(0)), std::invalid_argument);  // M==N
+  CHECK_THROWS_AS(a.divide(C(100)), std::invalid_argument);  // collapses to [0,0)
+  CHECK_THROWS_AS(a.divide(C(0)), std::invalid_argument);    // division by zero
+}

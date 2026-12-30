@@ -46,10 +46,36 @@ public:
   const domain<d>& local_domain() const { return local_; }     // points owned here
   long long local_size() const { return local_.size(); }
 
+  // Geometric operations. Each returns a NEW parallel_domain_grid whose global
+  // domain has the operation applied to both corners, distributed over the same
+  // processor grid. They are collective: every process of the communicator must
+  // call them. As for domain_grid, the result must still satisfy M<N (so a
+  // multiple by zero or a negative number, or a divide that collapses the
+  // domain, throws std::invalid_argument).
+  //
+  // shift keeps the block sizes, so the data moves along with the points;
+  // multiple and divide change the sizes, so their result is freshly allocated.
+  parallel_domain_grid shift(const coord& s) const {
+    parallel_domain_grid r(cart_, transformed(&coord::shift, s));
+    r.data_ = data_;
+    return r;
+  }
+  parallel_domain_grid multiple(const coord& m) const {
+    return parallel_domain_grid(cart_, transformed(&coord::multiple, m));
+  }
+  parallel_domain_grid divide(const coord& q) const {
+    return parallel_domain_grid(cart_, transformed(&coord::divide, q));
+  }
+
   std::vector<double>& data() { return data_; }
   const std::vector<double>& data() const { return data_; }
 
 private:
+  domain_grid<d> transformed(coord (coord::*op)(const coord&) const, const coord& arg) const {
+    const domain_grid<d>& g = global_grid();
+    return domain_grid<d>((g.first().*op)(arg), (g.last().*op)(arg));
+  }
+
   static MPI_Comm make_cartesian(MPI_Comm comm) {
     int nprocs;
     MPI_Comm_size(comm, &nprocs);
