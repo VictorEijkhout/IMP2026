@@ -3,23 +3,37 @@
 #include "domain_grid.hpp"
 #include "processor_grid.hpp"
 
-// Block distribution of a domain_grid over a processor_grid.
-// In each dimension i, the n_i = N_i - M_i points are split over P_i
-// processors as evenly as possible: processor k owns
-//   [M + k*n/P, M + (k+1)*n/P)   (integer division),
-// so block sizes differ by at most one and the blocks tile [M,N) exactly.
+/// \file decomposition.hpp
+/// \brief The decomposition<d> class: block distribution of a grid over processors.
+
+/// \brief Block distribution of a domain_grid over a processor_grid.
+///
+/// In each dimension `i`, the `n_i = N_i - M_i` points are split over `P_i`
+/// processors as evenly as possible: processor `k` owns
+/// \f$ [M + \lfloor k n / P \rfloor,\; M + \lfloor (k+1) n / P \rfloor) \f$
+/// (integer division). Block sizes therefore differ by at most one, and the
+/// blocks tile `[M,N)` exactly: every grid point has exactly one owner. If
+/// `N = k*P` every processor owns a `k x k x ... x k` block. When there are
+/// more processors than points in some dimension, some blocks are empty.
+///
+/// \tparam d the dimension
 template <std::size_t d>
 class decomposition {
 public:
+  /// The coordinate type.
   using coord = coordinate<d>;
 
+  /// Distribute `points` over `procs`.
   decomposition(const domain_grid<d>& points, const processor_grid<d>& procs)
       : points_(points), procs_(procs) {}
 
+  /// The global grid being distributed.
   const domain_grid<d>& points() const { return points_; }
+  /// The processor grid it is distributed over.
   const processor_grid<d>& processors() const { return procs_; }
 
-  // The sub domain of processor p (requires p in the processor grid).
+  /// The sub domain owned by processor `p`.
+  /// \throws std::out_of_range if `p` is not in the processor grid.
   domain<d> operator[](const coord& p) const {
     if (!procs_.contains(p))
       throw std::out_of_range("processor coordinate outside grid");
@@ -34,7 +48,8 @@ public:
     return domain<d>(lo, hi);
   }
 
-  // The processor owning grid point g (requires g in the domain grid).
+  /// The coordinate of the processor that owns grid point `g`.
+  /// \throws std::out_of_range if `g` is not in the domain grid.
   coord owner(const coord& g) const {
     if (!points_.contains(g))
       throw std::out_of_range("point outside domain grid");

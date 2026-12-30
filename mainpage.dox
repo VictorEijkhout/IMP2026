@@ -1,0 +1,23 @@
+/// \mainpage Domain decomposition
+///
+/// A small header-only C++23 library that describes how a d-dimensional grid of
+/// points is distributed over a d-dimensional grid of processors.
+///
+/// | Class | Purpose |
+/// |-------|---------|
+/// | coordinate | a point in d-dimensional integer space, with a componentwise partial order and shift / multiple / divide |
+/// | domain | the box `P <= p < Q`, with the same operations plus intersection |
+/// | processor_grid | the processors `0 <= p < P` |
+/// | domain_grid | the global grid of points `M <= n < N` |
+/// | decomposition | block distribution of a domain_grid over a processor_grid |
+/// | parallel_domain_grid | the above distributed over an MPI communicator, with a `vector<double>` per process |
+///
+/// All classes are templated over the dimension `d`.
+///
+/// \section build Building and testing
+/// \code{.sh}
+/// module load gcc/15 catch2/3.16 mpich/4.3.0
+/// cmake -S . -B build -DCMAKE_CXX_COMPILER=g++
+/// cmake --build build
+/// ctest --test-dir build --output-on-failure
+/// \endcode
