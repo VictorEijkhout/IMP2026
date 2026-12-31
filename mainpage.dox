@@ -1,6 +1,11 @@
-/// \mainpage Domain decomposition
+/// \mainpage Integrative Model for Parallelism (IMP)
 ///
-/// A small header-only C++23 library that describes how a d-dimensional grid of
+/// This library implements the Integrative Model for Parallelism,
+/// a `sequential-semantics' way of describing parallel algorithms,
+/// realized in MPI and other parallelism modalities.
+///
+/// In its current realization, the code is
+/// a small header-only C++23 library that describes how a d-dimensional grid of
 /// points is distributed over a d-dimensional grid of processors.
 ///
 /// | Class | Purpose |
