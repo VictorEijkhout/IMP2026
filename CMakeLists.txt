@@ -20,7 +20,7 @@ catch_discover_tests(tests)
 
 # MPI tests: run under mpiexec with several process counts
 find_package(MPI REQUIRED COMPONENTS CXX)
-add_executable(tests_mpi test_mpi_main.cpp test_parallel_domain_grid.cpp)
+add_executable(tests_mpi test_mpi_main.cpp test_parallel_domain_grid.cpp test_beta_distribution.cpp)
 target_link_libraries(tests_mpi PRIVATE decomp Catch2::Catch2 MPI::MPI_CXX)
 target_compile_options(tests_mpi PRIVATE -Wall -Wextra)
 foreach(np 1 2 4 6)

@@ -2,7 +2,7 @@
 ///
 /// <!-- VLE: start of introduction to IMP, please do not touch -->
 /// This library implements the Integrative Model for Parallelism,
-/// a `sequential-semantics' way of describing parallel algorithms,
+/// a "sequential-semantics" way of describing parallel algorithms,
 /// realized in MPI and other parallelism modalities.
 ///
 /// In its current realization, the code is
@@ -18,6 +18,7 @@
 /// | domain_grid | the global grid of points `M <= n < N` |
 /// | decomposition | block distribution of a domain_grid over a processor_grid |
 /// | parallel_domain_grid | the above distributed over an MPI communicator, with a `vector<double>` per process |
+/// | beta_distribution | on each process, a list of domains: the parts of the other processes' domains that intersect this process's domain shifted by a vector |
 ///
 /// All classes are templated over the dimension `d`.
 ///
