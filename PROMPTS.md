@@ -209,3 +209,5 @@ Claude appends each new prompt to this file at the start of handling it.
     > *(answer to Claude's question about what coordinate::operate with several operations should return: option C, domains only)*
 
 63. > commit this and push
+
+64. > merge it into main and push
