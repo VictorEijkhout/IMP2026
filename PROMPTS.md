@@ -187,3 +187,5 @@ Claude appends each new prompt to this file at the start of handling it.
     > domain domain::operate( const operation& )
 
 58. > commit this and push
+
+59. > merge it into main and push
