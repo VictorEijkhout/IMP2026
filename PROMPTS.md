@@ -156,3 +156,15 @@ Claude appends each new prompt to this file at the start of handling it.
 48. > commit this and push
 
 49. > merge it into main and push
+
+50. > delete the prompt-log branch
+
+51. > How many tokens have you used so far on this project?
+
+52. > Write a union operator for domains:
+    >
+    > * say process p has a domain d,
+    > * and you have an operator "shift(v)" where v is some vector,
+    > * then the union can compute a domain dprime that is the smallest domain enclosing both d and d.shift(v)
+
+53. > commit this and push

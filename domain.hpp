@@ -78,6 +78,31 @@ public:
     }
     return domain(lo, hi);
   }
+  /// \brief The union of two domains: the smallest domain enclosing both.
+  ///
+  /// Componentwise, from the smaller of the lower corners to the larger of the
+  /// upper corners. This is the bounding box, so it can contain points that are
+  /// in neither operand (for example when one domain is shifted diagonally).
+  /// An empty operand contributes nothing: the union with an empty domain is
+  /// the other domain. (`union` is a C++ keyword, hence the name.)
+  ///
+  /// \code
+  /// domain<2> d({0,0}, {4,4});
+  /// domain<2> u = d.unite(d.shift({1,2}));   // [0,5) x [0,6)
+  /// \endcode
+  domain unite(const domain& o) const {
+    if (empty()) return o;
+    if (o.empty()) return *this;
+    coord lo, hi;
+    for (std::size_t i = 0; i < d; ++i) {
+      lo[i] = lo_[i] < o.lo_[i] ? lo_[i] : o.lo_[i];
+      hi[i] = hi_[i] > o.hi_[i] ? hi_[i] : o.hi_[i];
+    }
+    return domain(lo, hi);
+  }
+  /// Same as unite().
+  domain operator|(const domain& o) const { return unite(o); }
+
   /// Same as intersect().
   domain operator&(const domain& o) const { return intersect(o); }
 
