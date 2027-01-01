@@ -189,3 +189,23 @@ Claude appends each new prompt to this file at the start of handling it.
 58. > commit this and push
 
 59. > merge it into main and push
+
+60. > delete the operation-class and prompt-log-update branches
+
+61. > Let's do a small extension.
+    >
+    > For the coordinate class and anything that builds on it extend the "operate" method to take multiiple operators. In that case
+    >
+    > somedomain.operate( op1,op2,op3, ... )
+    >
+    > should take the union of
+    >
+    > somedomain.operate( opx )
+    >
+    > for all x.
+
+62. > C: it only makes sense for domains.
+    >
+    > *(answer to Claude's question about what coordinate::operate with several operations should return: option C, domains only)*
+
+63. > commit this and push

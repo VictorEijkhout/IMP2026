@@ -1,4 +1,5 @@
 #pragma once
+#include <type_traits>
 #include "coordinate.hpp"
 
 /// \file domain.hpp
@@ -50,13 +51,31 @@ public:
   /// Whether the domain contains no points.
   bool empty() const { return size() == 0; }
 
-  /// \brief Apply an operation (shift, multiple or divide) to the domain.
+  /// \brief Apply one or more operations to the domain.
   ///
-  /// The operation is applied to both corners `P` and `Q`, so that the result is
-  /// the domain from `P.operate(op)` to `Q.operate(op)`. Returns a new domain.
+  /// With a single operation the result is the domain from `P.operate(op)` to
+  /// `Q.operate(op)`: the operation is applied to both corners. With several,
+  /// `D.operate(op1, op2, op3, ...)` is the union (see unite()) of the separate
+  /// results `D.operate(op1)`, `D.operate(op2)`, ...: the smallest domain
+  /// enclosing all of them. Results that are empty contribute nothing.
   /// See operation and coordinate::operate.
-  domain operate(const operation<d>& op) const {
-    return domain(lo_.operate(op), hi_.operate(op));
+  ///
+  /// This is the multi-operation form for domains only; coordinate::operate takes
+  /// a single operation, since several points cannot be united into one coordinate.
+  ///
+  /// \code
+  /// domain<2> D({0,0}, {4,4});
+  /// operation<2> stay("shift", {0,0}), right("shift", {1,0}), up("shift", {0,2});
+  /// D.operate(right);             // [1,5) x [0,4)
+  /// D.operate(stay, right, up);   // [0,5) x [0,6): D and its two shifted copies
+  /// \endcode
+  template <typename... Rest>
+  domain operate(const operation<d>& first, const Rest&... rest) const {
+    static_assert((std::is_same_v<Rest, operation<d>> && ...),
+                  "domain::operate takes operation<d> arguments");
+    domain result(lo_.operate(first), hi_.operate(first));
+    ((result = result.unite(domain(lo_.operate(rest), hi_.operate(rest)))), ...);
+    return result;
   }
 
   /// \brief The intersection of two domains: the points contained in both.

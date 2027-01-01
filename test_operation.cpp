@@ -194,3 +194,80 @@ TEMPLATE_TEST_CASE("scaling a domain from the origin by k gives k^d times the po
   CHECK(D.operate(twice).size() == ipow(2, d) * ipow(3, d));
   CHECK(D.operate(twice).operate(half) == D);  // round trip
 }
+
+// ---- domain::operate with several operations ----------------------------------
+TEST_CASE("2D example: a domain and two shifted copies", "[operation][domain]") {
+  using C = coordinate<2>;
+  domain<2> D(C{0, 0}, C{4, 4});
+  operation<2> stay("shift", {0, 0}), right("shift", {1, 0}), up("shift", {0, 2});
+
+  CHECK(D.operate(right) == domain<2>(C{1, 0}, C{5, 4}));  // single operation, as before
+  domain<2> U = D.operate(stay, right, up);
+  CHECK(U.first() == C{0, 0});
+  CHECK(U.last() == C{5, 6});
+  CHECK(U == D.operate(stay).unite(D.operate(right)).unite(D.operate(up)));
+
+  // opposite directions: [1,5)x[2,6) and [-1,3)x[0,4)
+  CHECK(D.operate(operation<2>("shift", {1, 2}), operation<2>("shift", {-1, 0})) ==
+        domain<2>(C{-1, 0}, C{5, 6}));
+}
+
+TEMPLATE_TEST_CASE("operate with several operations is the union of the single results",
+                   "[operation][domain]", DIMS) {
+  constexpr std::size_t d = TestType::value;
+  using C = coordinate<d>;
+  domain<d> D(C(2), C(7));
+  operation<d> a("shift", ramp<d>(1, 1)), b("shift", ramp<d>(-3, 1)), c("multiple", C(2)),
+      e("divide", C(2));
+
+  // one operation: unchanged behaviour
+  CHECK(D.operate(a) == domain<d>(D.first().operate(a), D.last().operate(a)));
+
+  // two, three and four operations, mixing the kinds of operation
+  CHECK(D.operate(a, b) == D.operate(a).unite(D.operate(b)));
+  CHECK(D.operate(a, b, c) == D.operate(a).unite(D.operate(b)).unite(D.operate(c)));
+  CHECK(D.operate(a, b, c, e) ==
+        D.operate(a).unite(D.operate(b)).unite(D.operate(c)).unite(D.operate(e)));
+
+  // the result encloses every single result
+  domain<d> U = D.operate(a, b, c);
+  for (const auto& op : {a, b, c}) CHECK(U.unite(D.operate(op)) == U);
+}
+
+TEMPLATE_TEST_CASE("the order and repetition of the operations do not matter",
+                   "[operation][domain]", DIMS) {
+  constexpr std::size_t d = TestType::value;
+  using C = coordinate<d>;
+  domain<d> D(C(0), C(5));
+  operation<d> a("shift", ramp<d>(1, 2)), b("shift", ramp<d>(-2, 1)), c("multiple", C(3));
+
+  CHECK(D.operate(a, b, c) == D.operate(c, b, a));
+  CHECK(D.operate(a, b, c) == D.operate(b, a, c));
+  CHECK(D.operate(a, a, a) == D.operate(a));
+  CHECK(D.operate(a, b, a, b, c) == D.operate(a, b, c));
+}
+
+TEMPLATE_TEST_CASE("a domain and its shifted copy, as one call", "[operation][domain]", DIMS) {
+  constexpr std::size_t d = TestType::value;
+  using C = coordinate<d>;
+  domain<d> D(C(0), C(10));
+  operation<d> none("shift", C(0)), by3("shift", C(3));
+
+  // "the smallest domain enclosing D and D shifted by v"
+  CHECK(D.operate(none, by3) == D.unite(D.operate(by3)));
+  CHECK(D.operate(none, by3).first() == C(0));
+  CHECK(D.operate(none, by3).last() == C(13));
+  CHECK(D.operate(none, by3).size() == ipow(13, d));
+}
+
+TEMPLATE_TEST_CASE("empty results contribute nothing to the union", "[operation][domain]", DIMS) {
+  constexpr std::size_t d = TestType::value;
+  using C = coordinate<d>;
+  domain<d> D(C(1), C(3));
+  operation<d> flip("multiple", C(-1)), right("shift", C(5));  // flip gives an empty (inverted) box
+
+  CHECK(D.operate(flip).empty());
+  CHECK(D.operate(flip, right) == D.operate(right));
+  CHECK(D.operate(right, flip) == D.operate(right));
+  CHECK(D.operate(flip, flip).empty());
+}
