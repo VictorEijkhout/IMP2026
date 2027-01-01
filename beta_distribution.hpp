@@ -12,7 +12,7 @@
 /// when the data is shifted. Given a parallel_domain_grid `G`, in which process
 /// `p` owns the domain `D_p`, and a shift vector `v`:
 ///
-///  - every process `p` forms `D_p.shift(v)`;
+///  - every process `p` forms `D_p` shifted by `v`;
 ///  - for every other process `q`, it intersects that with `D_q`;
 ///  - each non-empty intersection is appended to the list stored on `p`,
 ///    in order of increasing rank `q`.
@@ -23,7 +23,7 @@
 /// is needed to turn the list into communication.
 ///
 /// With `include_self` the process itself (`q == p`) is also included, so the
-/// pieces together cover all of `D_p.shift(v)` that lies inside the global grid.
+/// pieces together cover all of `D_p` shifted by `v` that lies inside the global grid.
 ///
 /// Construction is collective over the communicator of `G`.
 ///
@@ -56,7 +56,7 @@ public:
     MPI_Allgather(send.data(), static_cast<int>(2 * d), MPI_LONG_LONG, all.data(),
                   static_cast<int>(2 * d), MPI_LONG_LONG, comm);
 
-    const domain<d> shifted = mine.shift(v);
+    const domain<d> shifted = mine.operate(operation<d>("shift", v));
     for (int q = 0; q < nprocs; ++q) {
       if (q == me && !include_self) continue;
       coord lo, hi;

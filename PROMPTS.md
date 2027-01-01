@@ -174,3 +174,16 @@ Claude appends each new prompt to this file at the start of handling it.
 55. > delete the domain-union branch
 
 56. > commit this and push
+
+57. > You have implemented the shift/multiple/divide operations on coordinates and domains.
+    > Please make a separate class "operation", and instead of
+    >
+    > coordinate coordinate::shift()
+    >
+    > we will now have
+    >
+    > operation::operation( std::string /* for instance "shift" */, .... operate amount ...);
+    > coordinate coordinate::operate( const operation& );
+    > domain domain::operate( const operation& )
+
+58. > commit this and push

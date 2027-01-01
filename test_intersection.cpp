@@ -14,7 +14,7 @@ domain<d> cube(long long lo, long long hi) {
 TEST_CASE("2D example: a square and its shifted copy", "[intersection]") {
   using C = coordinate<2>;
   domain<2> D(C{0, 0}, C{4, 4});
-  domain<2> S = D.shift({1, 2});  // [1,5) x [2,6)
+  domain<2> S = shifted(D, coordinate<2>{1, 2});  // [1,5) x [2,6)
 
   domain<2> I = D.intersect(S);
   CHECK(I.first() == C{1, 2});
@@ -30,7 +30,7 @@ TEMPLATE_TEST_CASE("intersection with itself and with the empty domain",
   domain<d> D = cube<d>(2, 7);
 
   CHECK(D.intersect(D) == D);
-  CHECK(D.intersect(D.shift(C(0))) == D);
+  CHECK(D.intersect(shifted(D, C(0))) == D);
 
   domain<d> E(C(3), C(3));  // empty
   CHECK(D.intersect(E).empty());
@@ -43,13 +43,13 @@ TEMPLATE_TEST_CASE("domain and a shifted copy: overlapping", "[intersection]", D
   domain<d> D = cube<d>(0, 10);
 
   SECTION("shift by 3 in every dimension") {
-    domain<d> I = D.intersect(D.shift(C(3)));
+    domain<d> I = D.intersect(shifted(D, C(3)));
     CHECK(I.first() == C(3));
     CHECK(I.last() == C(10));
     CHECK(I.size() == ipow(7, d));
   }
   SECTION("negative shift") {
-    domain<d> I = D.intersect(D.shift(C(-4)));
+    domain<d> I = D.intersect(shifted(D, C(-4)));
     CHECK(I.first() == C(0));
     CHECK(I.last() == C(6));
     CHECK(I.size() == ipow(6, d));
@@ -57,7 +57,7 @@ TEMPLATE_TEST_CASE("domain and a shifted copy: overlapping", "[intersection]", D
   SECTION("shift in one dimension only") {
     C s(0);
     s[d - 1] = 4;
-    domain<d> I = D.intersect(D.shift(s));
+    domain<d> I = D.intersect(shifted(D, s));
     CHECK(I.size() == ipow(10, d - 1) * 6);
     CHECK(I.first()[d - 1] == 4);
     CHECK(I.last()[d - 1] == 10);
@@ -69,7 +69,7 @@ TEMPLATE_TEST_CASE("domain and a shifted copy: overlapping", "[intersection]", D
   SECTION("the intersection is the overlap extent per dimension") {
     C s = C(1);
     for (std::size_t i = 0; i < d; ++i) s[i] = static_cast<long long>(i) + 1;  // 1,2,3
-    domain<d> I = D.intersect(D.shift(s));
+    domain<d> I = D.intersect(shifted(D, s));
     for (std::size_t i = 0; i < d; ++i) CHECK(I.extent()[i] == 10 - s[i]);
   }
 }
@@ -79,14 +79,14 @@ TEMPLATE_TEST_CASE("domain and a shifted copy: not overlapping", "[intersection]
   using C = coordinate<d>;
   domain<d> D = cube<d>(0, 5);
 
-  CHECK(D.intersect(D.shift(C(5))).empty());   // touching: upper bound is exclusive
-  CHECK(D.intersect(D.shift(C(9))).empty());   // far apart
-  CHECK(D.intersect(D.shift(C(-5))).empty());
-  CHECK(D.intersect(D.shift(C(4))).size() == 1);  // overlap in a single point
+  CHECK(D.intersect(shifted(D, C(5))).empty());   // touching: upper bound is exclusive
+  CHECK(D.intersect(shifted(D, C(9))).empty());   // far apart
+  CHECK(D.intersect(shifted(D, C(-5))).empty());
+  CHECK(D.intersect(shifted(D, C(4))).size() == 1);  // overlap in a single point
 
   C s(0);
   s[0] = 5;  // separated in one dimension is enough
-  CHECK(D.intersect(D.shift(s)).empty());
+  CHECK(D.intersect(shifted(D, s)).empty());
 }
 
 TEMPLATE_TEST_CASE("intersection is commutative and contained in both operands",
@@ -96,7 +96,7 @@ TEMPLATE_TEST_CASE("intersection is commutative and contained in both operands",
   domain<d> A = cube<d>(0, 8);
   C s(2);
   s[0] = -3;
-  domain<d> B = A.shift(s);
+  domain<d> B = shifted(A, s);
   domain<d> I = A.intersect(B);
 
   CHECK(I == B.intersect(A));
@@ -112,7 +112,7 @@ TEMPLATE_TEST_CASE("intersection contains exactly the common points", "[intersec
   domain<d> A = cube<d>(0, 6);
   C s(0);
   for (std::size_t i = 0; i < d; ++i) s[i] = static_cast<long long>(i) + 2;  // 2,3,4
-  domain<d> B = A.shift(s);
+  domain<d> B = shifted(A, s);
   domain<d> I = A.intersect(B);
 
   // check every point of a box that covers both domains
@@ -135,8 +135,8 @@ TEMPLATE_TEST_CASE("intersection of a domain with a sub domain, and of three dom
   CHECK(big.intersect(inner) == inner);
 
   domain<d> A = cube<d>(0, 8);
-  domain<d> B = A.shift(C(2));
-  domain<d> Cc = A.shift(C(4));
+  domain<d> B = shifted(A, C(2));
+  domain<d> Cc = shifted(A, C(4));
   CHECK(A.intersect(B).intersect(Cc) == A.intersect(B.intersect(Cc)));  // associative
   CHECK(A.intersect(B).intersect(Cc).first() == C(4));
   CHECK(A.intersect(B).intersect(Cc).last() == C(8));

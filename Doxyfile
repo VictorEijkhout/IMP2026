@@ -1,7 +1,7 @@
 # Doxygen configuration. Generate with:  doxygen Doxyfile   (or: cmake --build build --target docs)
 PROJECT_NAME           = "Domain decomposition"
 OUTPUT_DIRECTORY       = docs
-INPUT                  = coordinate.hpp domain.hpp processor_grid.hpp domain_grid.hpp decomposition.hpp parallel_domain_grid.hpp beta_distribution.hpp mainpage.dox
+INPUT                  = coordinate.hpp operation.hpp domain.hpp processor_grid.hpp domain_grid.hpp decomposition.hpp parallel_domain_grid.hpp beta_distribution.hpp mainpage.dox
 FILE_PATTERNS          = *.hpp *.dox
 RECURSIVE              = NO
 EXTRACT_ALL            = NO

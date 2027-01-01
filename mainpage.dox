@@ -12,8 +12,9 @@
 ///
 /// | Class | Purpose |
 /// |-------|---------|
-/// | coordinate | a point in d-dimensional integer space, with a componentwise partial order and shift / multiple / divide |
-/// | domain | the box `P <= p < Q`, with the same operations plus intersection |
+/// | coordinate | a point in d-dimensional integer space, with a componentwise partial order and `operate(operation)` |
+/// | operation | a named componentwise operation (`"shift"`, `"multiple"`, `"divide"`) with its operand, applied with `operate()` |
+/// | domain | the box `P <= p < Q`, with `operate(operation)`, intersection and union |
 /// | processor_grid | the processors `0 <= p < P` |
 /// | domain_grid | the global grid of points `M <= n < N` |
 /// | decomposition | block distribution of a domain_grid over a processor_grid |

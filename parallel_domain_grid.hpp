@@ -80,17 +80,17 @@ public:
 
   /// Translate the global domain by `s`; the data is carried along.
   parallel_domain_grid shift(const coord& s) const {
-    parallel_domain_grid r(cart_, transformed(&coord::shift, s));
+    parallel_domain_grid r(cart_, transformed(operation<d>("shift", s)));
     r.data_ = data_;
     return r;
   }
   /// Scale the global domain by `m`; the data is freshly allocated.
   parallel_domain_grid multiple(const coord& m) const {
-    return parallel_domain_grid(cart_, transformed(&coord::multiple, m));
+    return parallel_domain_grid(cart_, transformed(operation<d>("multiple", m)));
   }
   /// Divide the global domain by `q`; the data is freshly allocated.
   parallel_domain_grid divide(const coord& q) const {
-    return parallel_domain_grid(cart_, transformed(&coord::divide, q));
+    return parallel_domain_grid(cart_, transformed(operation<d>("divide", q)));
   }
   /// @}
 
@@ -100,9 +100,9 @@ public:
   const std::vector<double>& data() const { return data_; }
 
 private:
-  domain_grid<d> transformed(coord (coord::*op)(const coord&) const, const coord& arg) const {
+  domain_grid<d> transformed(const operation<d>& op) const {
     const domain_grid<d>& g = global_grid();
-    return domain_grid<d>((g.first().*op)(arg), (g.last().*op)(arg));
+    return domain_grid<d>(g.first().operate(op), g.last().operate(op));
   }
 
   static MPI_Comm make_cartesian(MPI_Comm comm) {

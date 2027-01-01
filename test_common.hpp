@@ -5,6 +5,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <type_traits>
 #include "coordinate.hpp"
+#include "operation.hpp"
 
 template <std::size_t d>
 using dim = std::integral_constant<std::size_t, d>;
@@ -28,4 +29,18 @@ inline long long ipow(long long b, std::size_t e) {
   long long r = 1;
   while (e--) r *= b;
   return r;
+}
+
+// Shorthands for applying an operation to a coordinate or a domain (anything with operate()).
+template <typename T, std::size_t d>
+T shifted(const T& x, const coordinate<d>& amount) {
+  return x.operate(operation<d>("shift", amount));
+}
+template <typename T, std::size_t d>
+T multiplied(const T& x, const coordinate<d>& amount) {
+  return x.operate(operation<d>("multiple", amount));
+}
+template <typename T, std::size_t d>
+T divided(const T& x, const coordinate<d>& amount) {
+  return x.operate(operation<d>("divide", amount));
 }

@@ -10,12 +10,12 @@
 /// whose extent is zero (or negative) in some dimension is *empty*; all empty
 /// domains compare equal.
 ///
-/// The coordinate operations shift / multiple / divide apply to a domain by
-/// applying them to both corners.
+/// An operation (shift / multiple / divide) applies to a domain by applying it
+/// to both corners.
 ///
 /// \code
 /// domain<2> D({0,0}, {4,4});
-/// domain<2> I = D.intersect(D.shift({1,2}));   // [1,4) x [2,4)
+/// domain<2> I = D.intersect(D.operate(operation<2>("shift", {1,2})));   // [1,4) x [2,4)
 /// \endcode
 ///
 /// \tparam d the dimension
@@ -50,20 +50,14 @@ public:
   /// Whether the domain contains no points.
   bool empty() const { return size() == 0; }
 
-  /// \name Operations
-  /// Each applies the coordinate operation to both corners `P` and `Q` and
-  /// returns a new domain. See coordinate::shift, coordinate::multiple and
-  /// coordinate::divide.
-  /// @{
-
-  /// Translate by `s`: the domain from `P.shift(s)` to `Q.shift(s)`.
-  domain shift(const coord& s) const { return domain(lo_.shift(s), hi_.shift(s)); }
-  /// Scale by `m`: the domain from `P.multiple(m)` to `Q.multiple(m)`.
-  domain multiple(const coord& m) const { return domain(lo_.multiple(m), hi_.multiple(m)); }
-  /// Divide by `q`: the domain from `P.divide(q)` to `Q.divide(q)`.
-  /// \throws std::invalid_argument if a component of `q` is zero.
-  domain divide(const coord& q) const { return domain(lo_.divide(q), hi_.divide(q)); }
-  /// @}
+  /// \brief Apply an operation (shift, multiple or divide) to the domain.
+  ///
+  /// The operation is applied to both corners `P` and `Q`, so that the result is
+  /// the domain from `P.operate(op)` to `Q.operate(op)`. Returns a new domain.
+  /// See operation and coordinate::operate.
+  domain operate(const operation<d>& op) const {
+    return domain(lo_.operate(op), hi_.operate(op));
+  }
 
   /// \brief The intersection of two domains: the points contained in both.
   ///
@@ -88,7 +82,7 @@ public:
   ///
   /// \code
   /// domain<2> d({0,0}, {4,4});
-  /// domain<2> u = d.unite(d.shift({1,2}));   // [0,5) x [0,6)
+  /// domain<2> u = d.unite(d.operate(operation<2>("shift", {1,2})));   // [0,5) x [0,6)
   /// \endcode
   domain unite(const domain& o) const {
     if (empty()) return o;

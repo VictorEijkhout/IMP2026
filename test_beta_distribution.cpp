@@ -76,7 +76,7 @@ TEMPLATE_TEST_CASE("shift by one block: exactly the neighbour's domain",
   const long long k = 4;
   parallel_domain_grid<d> probe(MPI_COMM_WORLD, domain_grid<d>(C(0), C(1000)));
   const C P = probe.processors().size();
-  parallel_domain_grid<d> G(MPI_COMM_WORLD, domain_grid<d>(C(0), P.multiple(C(k))));
+  parallel_domain_grid<d> G(MPI_COMM_WORLD, domain_grid<d>(C(0), multiplied(P, C(k))));
 
   C v(0);
   v[0] = k;
@@ -101,7 +101,7 @@ TEMPLATE_TEST_CASE("shift by half a block: a slab of the neighbour's domain",
   const long long k = 4, half = 2;
   parallel_domain_grid<d> probe(MPI_COMM_WORLD, domain_grid<d>(C(0), C(1000)));
   const C P = probe.processors().size();
-  parallel_domain_grid<d> G(MPI_COMM_WORLD, domain_grid<d>(C(0), P.multiple(C(k))));
+  parallel_domain_grid<d> G(MPI_COMM_WORLD, domain_grid<d>(C(0), multiplied(P, C(k))));
 
   C v(0);
   v[0] = half;
@@ -129,7 +129,7 @@ TEMPLATE_TEST_CASE("pieces lie in the shifted domain and in their owner's domain
   parallel_domain_grid<d> G(MPI_COMM_WORLD, domain_grid<d>(C(0), C(13)));
   const C v = ramp_shift<d>();
   beta_distribution<d> b(G, v);
-  const domain<d> shifted = G.local_domain().shift(v);
+  const domain<d> shifted_domain = shifted(G.local_domain(), v);
   int me;
   MPI_Comm_rank(G.cartesian_communicator(), &me);
 
@@ -139,7 +139,7 @@ TEMPLATE_TEST_CASE("pieces lie in the shifted domain and in their owner's domain
     int q = b.owners()[i];
     CHECK_FALSE(piece.empty());
     CHECK(q != me);
-    CHECK(piece.intersect(shifted) == piece);                              // inside D_p+v
+    CHECK(piece.intersect(shifted_domain) == piece);                              // inside D_p+v
     CHECK(piece.intersect(G.distribution()[coords_of_rank(G, q)]) == piece);  // inside D_q
     if (i > 0) CHECK(b.owners()[i - 1] < q);                               // increasing rank
     for (std::size_t j = i + 1; j < b.size(); ++j)
@@ -159,7 +159,7 @@ TEMPLATE_TEST_CASE("with include_self the pieces cover the shifted domain inside
     beta_distribution<d> b(G, v, /*include_self=*/true);
 
     long long inside = 0;  // points of D_p+v that are points of the global grid
-    G.local_domain().shift(v).for_each([&](const C& n) {
+    shifted(G.local_domain(), v).for_each([&](const C& n) {
       if (global.contains(n)) ++inside;
     });
     CHECK(b.number_of_points() == inside);

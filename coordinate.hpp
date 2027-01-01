@@ -5,6 +5,8 @@
 #include <stdexcept>
 #include <format>
 
+template <std::size_t d> class operation;  // defined in operation.hpp
+
 /// \file coordinate.hpp
 /// \brief The coordinate<d> class: a point in d-dimensional integer space.
 
@@ -18,9 +20,9 @@
 ///
 /// \code
 /// coordinate<2> p{6, 9};
-/// p.shift({1, 0});     // (7,9)
-/// p.divide({2, 1});    // (3,9)
-/// p.multiple({1, 3});  // (6,27)
+/// p.operate(operation<2>("shift",    {1, 0}));  // (7,9)
+/// p.operate(operation<2>("divide",   {2, 1}));  // (3,9)
+/// p.operate(operation<2>("multiple", {1, 3}));  // (6,27)
 /// \endcode
 ///
 /// **Formatting.** A coordinate can be printed with `std::format` / `std::print`:
@@ -60,33 +62,11 @@ public:
     return r;
   }
 
-  /// \name Componentwise operations
-  /// Each returns a new coordinate; `*this` is unchanged.
-  /// @{
-
-  /// Add `s` componentwise: `p.shift({1,0})`.
-  coordinate shift(const coordinate& s) const {
-    coordinate r;
-    for (std::size_t i = 0; i < d; ++i) r.data_[i] = data_[i] + s.data_[i];
-    return r;
-  }
-  /// Multiply componentwise by `m`: `p.multiple({1,3})`.
-  coordinate multiple(const coordinate& m) const {
-    coordinate r;
-    for (std::size_t i = 0; i < d; ++i) r.data_[i] = data_[i] * m.data_[i];
-    return r;
-  }
-  /// Integer division (truncating toward zero) by `q` in each component: `p.divide({2,1})`.
-  /// \throws std::invalid_argument if any component of `q` is zero.
-  coordinate divide(const coordinate& q) const {
-    coordinate r;
-    for (std::size_t i = 0; i < d; ++i) {
-      if (q.data_[i] == 0) throw std::invalid_argument("division by zero");
-      r.data_[i] = data_[i] / q.data_[i];
-    }
-    return r;
-  }
-  /// @}
+  /// \brief Apply an operation (shift, multiple or divide) componentwise.
+  ///
+  /// Returns a new coordinate; `*this` is unchanged. See operation for the
+  /// available operations, e.g. `p.operate(operation<2>("shift", {1,0}))`.
+  coordinate operate(const operation<d>& op) const;
 
   /// Equal in every component.
   bool operator==(const coordinate& o) const { return data_ == o.data_; }
@@ -138,3 +118,6 @@ struct std::formatter<coordinate<d>> {
   }
 };
 /// \endcond
+
+// coordinate::operate is defined in operation.hpp, which needs the complete class above.
+#include "operation.hpp"
